@@ -1,0 +1,658 @@
+{
+  "nome": "Núcleo de Movimento e Animação — Noa",
+  "versao": "1.0",
+  "autor": "Um jogo criado por Tapazaki · núcleo construído por Tod",
+  "formato": "VRM 1.0 + biblioteca de clipes procedurais em camadas (sem arquivos de motion capture)",
+  "personagem": {
+    "nome": "Noa",
+    "arquivo": "Noa.vrm",
+    "altura_m": 1.62,
+    "bones_humanoides": 54,
+    "descricao": "Garota anime 3D de cabelo preto curto (bob), olhos azuis, presilha branca, gargantilha, moletom preto oversized fora do ombro, meia 3/4 preta e sapato preto. Baseada nas imagens enviadas.",
+    "materiais": "MeshToonMaterial com sombreamento em 4 tons (aparência cel-shaded)"
+  },
+  "convencoes": {
+    "unidades": "metros; graus nas poses; +Y para cima; o personagem olha para +Z no repouso",
+    "eixos": "pivô normalizado VRM 1.0 (T-pose). x = inclinar (frente +), y = girar (esquerda +), z = lateral (direita +)",
+    "raiz": "hips recebe deslocamento (ex.: sentar = -0,40 m no Y)"
+  },
+  "camadas": [
+    "base (corpo inteiro: idle, andar, correr, sentar, câmera)",
+    "gesto (sobrepõe tronco/braços/cabeça/dedos por cima da base)",
+    "rosto (piscar, emoção, boca/fala)",
+    "olhar (cabeça, pescoço e olhos seguem a câmera ou um alvo)"
+  ],
+  "clipes": [
+    {
+      "id": "idle",
+      "nome": "Parada (idle)",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 4,
+      "loop": true,
+      "categoria": "base",
+      "descricao": "Parada respirando, peso do corpo oscilando de leve, braços relaxados ao lado do corpo.",
+      "quandoUsar": "Estado padrão quando ela está de pé sem fazer nada. O núcleo volta para cá sozinho.",
+      "exemplo": "nucleo.tocar(\"idle\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 5,
+      "ossos_animados": 52
+    },
+    {
+      "id": "andar",
+      "nome": "Andar",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1,
+      "loop": true,
+      "categoria": "locomoção",
+      "descricao": "Ciclo de caminhada em duas passadas (esquerda/direita), braços balançando em oposição às pernas, tronco levemente inclinado.",
+      "quandoUsar": "Chamado automaticamente por irPara(); o núcleo move o personagem e gira o corpo na direção do destino.",
+      "exemplo": "nucleo.irPara(\"canto_janela\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 5,
+      "ossos_animados": 52
+    },
+    {
+      "id": "andar_camera",
+      "nome": "Andar segurando a câmera",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1,
+      "loop": true,
+      "categoria": "locomoção",
+      "descricao": "Mesma caminhada, mas com os dois braços segurando a câmera na altura do peito.",
+      "quandoUsar": "Automático quando ela está com a câmera na mão e recebe irPara().",
+      "exemplo": "nucleo.pegarCamera().then(()=>nucleo.irPara(\"canto_janela\"))",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 5,
+      "ossos_animados": 52
+    },
+    {
+      "id": "correr",
+      "nome": "Correr",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 0.64,
+      "loop": true,
+      "categoria": "locomoção",
+      "descricao": "Corrida com passadas largas, joelhos altos, braços dobrados e tronco inclinado à frente.",
+      "quandoUsar": "irPara(destino, {correndo:true}).",
+      "exemplo": "nucleo.irPara(\"canto_porta\", {correndo:true})",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 5,
+      "ossos_animados": 52
+    },
+    {
+      "id": "segurar_camera",
+      "nome": "Segurando a câmera",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 3,
+      "loop": true,
+      "categoria": "câmera",
+      "descricao": "De pé, com os dois braços à frente segurando a câmera na altura do peito, respirando devagar.",
+      "quandoUsar": "Estado automático depois de pegarCamera(); é a base para tirarFoto().",
+      "exemplo": "nucleo.pegarCamera()",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 3,
+      "ossos_animados": 52
+    },
+    {
+      "id": "pegar_camera",
+      "nome": "Pegar a câmera",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 2.2,
+      "loop": false,
+      "categoria": "câmera",
+      "descricao": "Ela se abaixa, estica a mão direita até a superfície à frente, fecha os dedos na câmera, levanta e passa a segurá-la com as duas mãos.",
+      "quandoUsar": "pegarCamera(). A câmera (objeto definido em definirCamera) é presa à mão direita no quadro 0,95 s (evento \"pegarCamera\").",
+      "exemplo": "nucleo.pegarCamera()",
+      "evento": null,
+      "fim_automatico": "segurar_camera",
+      "exigeCamera": false,
+      "quadros": 6,
+      "ossos_animados": 52
+    },
+    {
+      "id": "guardar_camera",
+      "nome": "Guardar a câmera",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 2,
+      "loop": false,
+      "categoria": "câmera",
+      "descricao": "Ela se abaixa de novo, solta a câmera na superfície à frente e volta a ficar de pé, com as mãos livres.",
+      "quandoUsar": "guardarCamera(). A câmera volta para o lugar de origem no quadro 0,95 s (evento \"soltarCamera\").",
+      "exemplo": "nucleo.guardarCamera()",
+      "evento": null,
+      "fim_automatico": "idle",
+      "exigeCamera": false,
+      "quadros": 5,
+      "ossos_animados": 52
+    },
+    {
+      "id": "sentar",
+      "nome": "Sentar",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1.4,
+      "loop": false,
+      "categoria": "cama",
+      "descricao": "A partir de pé, ela dobra os joelhos, inclina o tronco à frente e senta na beirada (da cama ou de uma cadeira), com as mãos apoiadas nas coxas.",
+      "quandoUsar": "sentarNoLugar() ou irPara(\"cama_sentar\") seguido de tocar(\"sentar\").",
+      "exemplo": "nucleo.sentarNoLugar()",
+      "evento": null,
+      "fim_automatico": "sentada",
+      "exigeCamera": false,
+      "quadros": 4,
+      "ossos_animados": 52
+    },
+    {
+      "id": "sentada",
+      "nome": "Sentada (idle)",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 4,
+      "loop": true,
+      "categoria": "cama",
+      "descricao": "Sentada na beirada, joelhos dobrados, pés no chão, mãos nas coxas, respirando de leve.",
+      "quandoUsar": "Automático depois de tocar(\"sentar\"); usar levantar para sair.",
+      "exemplo": "nucleo.tocar(\"sentar\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 3,
+      "ossos_animados": 52
+    },
+    {
+      "id": "levantar",
+      "nome": "Levantar",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1.2,
+      "loop": false,
+      "categoria": "cama",
+      "descricao": "A partir de sentada, ela inclina o tronco à frente, empurra com as pernas e volta a ficar de pé.",
+      "quandoUsar": "levantar() — chamado também automaticamente se ela receber irPara() sentada.",
+      "exemplo": "nucleo.levantar()",
+      "evento": null,
+      "fim_automatico": "idle",
+      "exigeCamera": false,
+      "quadros": 4,
+      "ossos_animados": 52
+    },
+    {
+      "id": "acenar",
+      "nome": "Acenar (dar tchau)",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 2.6,
+      "loop": false,
+      "categoria": "cumprimento",
+      "descricao": "Ela levanta o braço direito ao lado da cabeça e balança o antebraço e a mão duas vezes, sorrindo.",
+      "quandoUsar": "Cumprimentar, chamar atenção, dizer tchau.",
+      "exemplo": "nucleo.gesto(\"acenar\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 9,
+      "ossos_animados": 52
+    },
+    {
+      "id": "concordar",
+      "nome": "Concordar (sim)",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 1.5,
+      "loop": false,
+      "categoria": "comunicação",
+      "descricao": "Dois acenos de cabeça lentos, com um leve sorriso.",
+      "quandoUsar": "Responder \"sim\", aprovar, acompanhar uma fala.",
+      "exemplo": "nucleo.gesto(\"concordar\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 6,
+      "ossos_animados": 52
+    },
+    {
+      "id": "negar",
+      "nome": "Negar (não)",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 1.6,
+      "loop": false,
+      "categoria": "comunicação",
+      "descricao": "Ela balança a cabeça de um lado para o outro, duas vezes.",
+      "quandoUsar": "Responder \"não\", discordar de leve.",
+      "exemplo": "nucleo.gesto(\"negar\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 6,
+      "ossos_animados": 52
+    },
+    {
+      "id": "apontar",
+      "nome": "Apontar",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 2.2,
+      "loop": false,
+      "categoria": "comunicação",
+      "descricao": "Estende o braço direito à frente com o indicador apontando e os outros dedos fechados; segura a pose por um momento.",
+      "quandoUsar": "Indicar um objeto ou lugar, chamar atenção para algo.",
+      "exemplo": "nucleo.gesto(\"apontar\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 4,
+      "ossos_animados": 52
+    },
+    {
+      "id": "pensar",
+      "nome": "Pensar",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 3,
+      "loop": false,
+      "categoria": "expressão",
+      "descricao": "Ela leva a mão direita ao queixo, inclina a cabeça para o lado e olha para cima, como se estivesse pensando.",
+      "quandoUsar": "Reação a uma pergunta difícil, pausa antes de responder.",
+      "exemplo": "nucleo.gesto(\"pensar\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 4,
+      "ossos_animados": 52
+    },
+    {
+      "id": "rir",
+      "nome": "Rir",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 2.4,
+      "loop": false,
+      "categoria": "expressão",
+      "descricao": "Ela ri com o corpo: ombros e tronco balançam, cabeça joga para trás e a mão direita sobe perto do rosto. Expressão feliz enquanto dura.",
+      "quandoUsar": "Piada, alegria, comemoração.",
+      "exemplo": "nucleo.gesto(\"rir\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 7,
+      "ossos_animados": 52
+    },
+    {
+      "id": "surpresa",
+      "nome": "Surpresa",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 1.8,
+      "loop": false,
+      "categoria": "expressão",
+      "descricao": "Ela dá um pequeno pulinho, abre os braços na altura da cintura, joga a cabeça para trás e arregala os olhos e a boca.",
+      "quandoUsar": "Susto, novidade, algo inesperado.",
+      "exemplo": "nucleo.gesto(\"surpresa\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 5,
+      "ossos_animados": 52
+    },
+    {
+      "id": "espreguicar",
+      "nome": "Espreguiçar",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 3.4,
+      "loop": false,
+      "categoria": "expressão",
+      "descricao": "Ela levanta os dois braços bem acima da cabeça, estica o tronco para trás, fecha os olhos e solta o corpo devagar.",
+      "quandoUsar": "Cansada, acordando, pausa entre tarefas.",
+      "exemplo": "nucleo.gesto(\"espreguicar\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 5,
+      "ossos_animados": 52
+    },
+    {
+      "id": "encolher_ombros",
+      "nome": "Encolher os ombros",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 1.8,
+      "loop": false,
+      "categoria": "comunicação",
+      "descricao": "Ela sobe os dois ombros, abre as mãos para cima e inclina a cabeça, como quem diz \"sei lá\".",
+      "quandoUsar": "Dúvida, indiferença, \"não sei\".",
+      "exemplo": "nucleo.gesto(\"encolher_ombros\")",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 4,
+      "ossos_animados": 52
+    },
+    {
+      "id": "dancar",
+      "nome": "Dançar",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 4,
+      "loop": true,
+      "categoria": "festa",
+      "descricao": "Ela dança no lugar: quadril e tronco balançam de um lado para o outro, os braços sobem alternados e a cabeça acompanha o ritmo.",
+      "quandoUsar": "Comemoração, música, pedido de dança. Fica em loop até pararGesto() ou outro gesto.",
+      "exemplo": "nucleo.gesto(\"dancar\") // loop até nucleo.pararGesto()",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 9,
+      "ossos_animados": 52
+    },
+    {
+      "id": "tirar_foto",
+      "nome": "Tirar foto",
+      "tipo": "gesto",
+      "camada": "superior (tronco, braços, mãos, cabeça)",
+      "duracao_s": 2.4,
+      "loop": false,
+      "categoria": "câmera",
+      "descricao": "Com a câmera na mão, ela levanta a câmera até o rosto, enquadra, dispara o flash (evento \"foto\" em 1,05 s) e volta a baixar a câmera.",
+      "quandoUsar": "tirarFoto() ou fotografarCanto(). O app escuta o evento \"foto\" para piscar a tela e salvar a imagem.",
+      "exemplo": "nucleo.tirarFoto()",
+      "evento": "foto",
+      "fim_automatico": null,
+      "exigeCamera": true,
+      "quadros": 7,
+      "ossos_animados": 52
+    }
+  ],
+  "gestos": [
+    "acenar",
+    "concordar",
+    "negar",
+    "apontar",
+    "pensar",
+    "rir",
+    "surpresa",
+    "espreguicar",
+    "encolher_ombros",
+    "dancar",
+    "tirar_foto"
+  ],
+  "bases": [
+    "idle",
+    "andar",
+    "andar_camera",
+    "correr",
+    "segurar_camera",
+    "pegar_camera",
+    "guardar_camera",
+    "sentar",
+    "sentada",
+    "levantar"
+  ],
+  "emocoes": [
+    "neutra",
+    "feliz",
+    "triste",
+    "surpresa",
+    "brava",
+    "pensativa",
+    "timida"
+  ],
+  "lugares": [
+    {
+      "id": "centro",
+      "nome": "centro do quarto",
+      "x": 0.05,
+      "z": 0.05,
+      "rot": 0
+    },
+    {
+      "id": "canto_janela",
+      "nome": "canto da janela",
+      "x": 1.2,
+      "z": -1.72,
+      "rot": 3.141592653589793
+    },
+    {
+      "id": "canto_porta",
+      "nome": "perto da porta",
+      "x": 0.45,
+      "z": 1.45,
+      "rot": -0.5
+    },
+    {
+      "id": "mesa",
+      "nome": "mesa do PC",
+      "x": 1.78,
+      "z": -0.62,
+      "rot": 1.5707963267948966
+    },
+    {
+      "id": "cama_sentar",
+      "nome": "beirada da cama",
+      "x": -0.6,
+      "z": -0.95,
+      "rot": 1.5707963267948966
+    },
+    {
+      "id": "tapete",
+      "nome": "tapete",
+      "x": -0.15,
+      "z": 0.05,
+      "rot": 0
+    },
+    {
+      "id": "espelho",
+      "nome": "penteadeira",
+      "x": 0.55,
+      "z": 1.15,
+      "rot": 0
+    }
+  ],
+  "api": [
+    {
+      "metodo": "tocar(id)",
+      "retorno": "Promise",
+      "descricao": "Toca um clipe de corpo inteiro (idle, sentar, levantar, pegar_camera, guardar_camera, segurar_camera, andar, correr, sentada). Se id for gesto, redireciona para gesto()."
+    },
+    {
+      "metodo": "gesto(id)",
+      "retorno": "Promise (resolve no fim)",
+      "descricao": "Sobrepõe um gesto de camada superior sem parar as pernas. Gestos em loop (dancar) rodam até pararGesto()."
+    },
+    {
+      "metodo": "pararGesto()",
+      "retorno": "void",
+      "descricao": "Encerra o gesto atual (ex.: parar de dançar)."
+    },
+    {
+      "metodo": "parar()",
+      "retorno": "void",
+      "descricao": "Para locomoção e gesto e volta para idle (ou segurar_camera)."
+    },
+    {
+      "metodo": "irPara(lugar|{x,z,rot}, {correndo})",
+      "retorno": "Promise (resolve ao chegar)",
+      "descricao": "Anda (ou corre) até um lugar nomeado ou coordenada, girando o corpo e usando andar/andar_camera/correr automaticamente."
+    },
+    {
+      "metodo": "pegarCamera()",
+      "retorno": "Promise",
+      "descricao": "Vai até a mesa (lugar \"mesa\"), se abaixa, pega a câmera e passa a segurá-la. Presa o objeto definido em definirCamera à mão direita."
+    },
+    {
+      "metodo": "tirarFoto()",
+      "retorno": "Promise",
+      "descricao": "Levanta a câmera até o rosto e dispara o evento \"foto\" (flash). Se não estiver com a câmera, pega primeiro."
+    },
+    {
+      "metodo": "fotografarCanto(lugar=\"canto_janela\")",
+      "retorno": "Promise",
+      "descricao": "Rotina completa: pega a câmera, caminha até o canto, levanta a câmera e tira a foto."
+    },
+    {
+      "metodo": "guardarCamera()",
+      "retorno": "Promise",
+      "descricao": "Volta à mesa, abaixa e devolve a câmera ao lugar de origem."
+    },
+    {
+      "metodo": "sentarNoLugar()",
+      "retorno": "Promise",
+      "descricao": "Vai até a beirada da cama (lugar \"cama_sentar\") e senta."
+    },
+    {
+      "metodo": "levantar()",
+      "retorno": "Promise",
+      "descricao": "Levanta se estiver sentada."
+    },
+    {
+      "metodo": "falar(segundos, emocao?)",
+      "retorno": "number",
+      "descricao": "Abre e fecha a boca por N segundos (lip-sync procedural) e balança a cabeça de leve. Combine com emoção."
+    },
+    {
+      "metodo": "boca(0..1|null)",
+      "retorno": "void",
+      "descricao": "Lip-sync externo manual (ex.: amplitude do áudio/TTS). null volta ao procedural."
+    },
+    {
+      "metodo": "emocao(nome)",
+      "retorno": "string",
+      "descricao": "Emoções: neutra, feliz, triste, surpresa, brava, pensativa, timida. Muda olhos, sobrancelhas, boca, blush e postura."
+    },
+    {
+      "metodo": "olharCamera(bool)",
+      "retorno": "this",
+      "descricao": "Faz cabeça, pescoço e olhos seguirem a câmera (padrão do app)."
+    },
+    {
+      "metodo": "olharPara(alvo)",
+      "retorno": "this",
+      "descricao": "Olha para um objeto/alvo com posição x,y,z no mundo. null solta."
+    },
+    {
+      "metodo": "definirCamera(prop, {pos,rot})",
+      "retorno": "void",
+      "descricao": "Registra o objeto 3D da câmera e o encaixe local na mão direita."
+    },
+    {
+      "metodo": "definirLugares({...})",
+      "retorno": "void",
+      "descricao": "Adiciona/atualiza lugares nomeados {x,z,rot?,nome?}."
+    },
+    {
+      "metodo": "atualizar(dt)",
+      "retorno": "void",
+      "descricao": "Chame a cada quadro (dt em segundos)."
+    },
+    {
+      "metodo": "estado()",
+      "retorno": "objeto",
+      "descricao": "Base, gesto, emoção, posição, câmera na mão, falando."
+    },
+    {
+      "metodo": "manifesto()",
+      "retorno": "objeto",
+      "descricao": "Devolve este manifesto (biblioteca completa) para uma IA ler."
+    }
+  ],
+  "eventos": [
+    {
+      "nome": "foto",
+      "quando": "quadro 1,05 s de tirar_foto",
+      "uso": "piscar a tela e capturar o quadro"
+    },
+    {
+      "nome": "pegarCamera",
+      "quando": "quadro 0,95 s de pegar_camera",
+      "uso": "câmera passa para a mão direita"
+    },
+    {
+      "nome": "soltarCamera",
+      "quando": "quadro 0,95 s de guardar_camera",
+      "uso": "câmera volta para o lugar de origem"
+    },
+    {
+      "nome": "chegou",
+      "quando": "ao terminar irPara",
+      "dados": "{lugar}"
+    },
+    {
+      "nome": "gestoFim",
+      "quando": "ao terminar um gesto",
+      "dados": "{gesto}"
+    }
+  ],
+  "roteiros": [
+    {
+      "nome": "Cumprimentar",
+      "passos": [
+        "nucleo.olharCamera(true)",
+        "nucleo.emocao(\"feliz\")",
+        "nucleo.gesto(\"acenar\")"
+      ]
+    },
+    {
+      "nome": "Pegar a câmera e fotografar o canto",
+      "passos": [
+        "await nucleo.fotografarCanto(\"canto_janela\")",
+        "// evento \"foto\" pisca a tela",
+        "await nucleo.irPara(\"centro\")"
+      ]
+    },
+    {
+      "nome": "Pensar antes de responder",
+      "passos": [
+        "nucleo.gesto(\"pensar\")",
+        "nucleo.falar(2.5, \"pensativa\")"
+      ]
+    },
+    {
+      "nome": "Sentar na cama",
+      "passos": [
+        "await nucleo.sentarNoLugar()",
+        "await nucleo.falar(3, \"triste\")",
+        "await nucleo.tocar(\"levantar\")"
+      ]
+    },
+    {
+      "nome": "Dançar",
+      "passos": [
+        "nucleo.gesto(\"dancar\") // loop",
+        "// depois: nucleo.pararGesto()"
+      ]
+    },
+    {
+      "nome": "Falar como numa chamada de vídeo",
+      "passos": [
+        "nucleo.olharCamera(true)",
+        "nucleo.emocao(\"feliz\")",
+        "nucleo.falar(4)",
+        "nucleo.gesto(\"concordar\")"
+      ]
+    }
+  ],
+  "limites": [
+    "As poses são procedurais (chaves numéricas de rotação), não captura de movimento — por isso são legíveis e editáveis por outra IA.",
+    "Andar/correr não tem desvio de obstáculos: os lugares nomeados ficam em áreas livres do quarto e a linha reta entre eles não cruza móveis.",
+    "O lip-sync procedural não conhece fonemas; para sincronia real use boca(0..1) com a amplitude do áudio.",
+    "O núcleo foi testado com a Noa (Noa.vrm); em outro VRM 1.0 os gestos funcionam pelos ossos humanoides e as emoções usam o expressionManager como reserva."
+  ]
+}

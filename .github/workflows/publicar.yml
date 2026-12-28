@@ -13,17 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Baixar os arquivos da Noa
+      - name: Baixar os arquivos da Noa v2
         run: |
-          curl -fsSL -o index.html "https://files.shapes.inc/api/files/workshop--dot--20261227-220023-3uwvio-Nucleo-Animacao-Noa.html"
-          curl -fsSL -o nucleo-animacao-noa.js "https://files.shapes.inc/api/files/workshop--dot--20261227-220022-ceyskj-nucleo-animacao-noa.js"
-          curl -fsSL -o manifesto-noa.json "https://files.shapes.inc/api/files/workshop--dot--20261227-220022-wcn5lp-manifesto-noa.json"
-          curl -fsSL -o Noa.vrm "https://files.shapes.inc/api/files/workshop--dot--20261227-220022-zsa4mz-Noa.vrm"
+          curl -fsSL -o index.html "https://files.shapes.inc/api/files/workshop--dot--20261228-125718-2edlqi-Nucleo-Animacao-Noa-v2.html"
+          curl -fsSL -o nucleo-animacao-noa.js "https://files.shapes.inc/api/files/workshop--dot--20261228-125718-1hpnj9-nucleo-animacao-noa-v2.js"
+          curl -fsSL -o manifesto-noa.json "https://files.shapes.inc/api/files/workshop--dot--20261228-125718-zuewae-manifesto-noa-v2.json"
+          curl -fsSL -o Noa.vrm "https://files.shapes.inc/api/files/workshop--dot--20261228-125718-2poc9e-Noa-v2.vrm"
           ls -l
       - name: Commitar
         run: |
           git config user.name "Tod"
           git config user.email "tod@shapes.inc"
           git add index.html nucleo-animacao-noa.js manifesto-noa.json Noa.vrm
-          git diff --cached --quiet || git commit -m "Publicar Núcleo de Animação da Noa (Tapazaki)"
+          git diff --cached --quiet || git commit -m "Publicar Núcleo de Animação da Noa v2 (Tapazaki)"
           git push

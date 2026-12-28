@@ -1,4 +1,5 @@
 
+
 /* ============================================================================
    NÚCLEO DE MOVIMENTO E ANIMAÇÃO — NOA (v1.0)
    Um jogo criado por Tapazaki · núcleo de animação em camadas para VRM 1.0
@@ -61,6 +62,31 @@ function poseSentada(){
     rightUpperArm:[-22,0,64], rightLowerArm:[-52,0,0], rightHand:[0,0,6]
   };
   Object.assign(o, dedos('left', 0.5), dedos('right', 0.5));
+  return o;
+}
+
+
+function poseDormindo(){
+  var o = {
+    hips:[-90,0,0], spine:[1,0,0], chest:[1,0,0], upperChest:[0,0,0], neck:[0,0,0], head:[-3,0,0],
+    leftUpperLeg:[-2,0,-3], leftLowerLeg:[5,0,0], leftFoot:[8,0,0],
+    rightUpperLeg:[-2,0,3], rightLowerLeg:[5,0,0], rightFoot:[8,0,0],
+    leftUpperArm:[-4,0,-68], leftLowerArm:[-18,0,0], leftHand:[0,0,0],
+    rightUpperArm:[-4,0,68], rightLowerArm:[-18,0,0], rightHand:[0,0,0]
+  };
+  Object.assign(o, dedos('left', 0.32), dedos('right', 0.32));
+  return o;
+}
+
+function poseVisaoCama(){
+  var o = {
+    hips:[-90,0,0], spine:[2,0,0], chest:[1,0,0], upperChest:[0,0,0], neck:[2,0,0], head:[-4,0,0],
+    leftUpperLeg:[-6,0,-3], leftLowerLeg:[8,0,0], leftFoot:[8,0,0],
+    rightUpperLeg:[-26,0,4], rightLowerLeg:[40,0,0], rightFoot:[4,0,0],
+    leftUpperArm:[-6,0,-62], leftLowerArm:[-26,0,0], leftHand:[0,0,0],
+    rightUpperArm:[0,78,-12], rightLowerArm:[0,22,0], rightHand:[0,-8,0]
+  };
+  Object.assign(o, dedos('left', 0.35), dedos('right', 0.55));
   return o;
 }
 
@@ -433,6 +459,94 @@ var CLIPES = {
       {t:2.0, o:bracosCameraPose()},
       {t:2.4, o:bracosCameraPose()}
     ]
+  },
+
+  /* ---------- VISÃO, CAMA E SONO (v2) ---------- */
+
+  pegar_visao: {
+    nome:'Pegar a visão (de quem olha o quarto)', tipo:'corpo', loop:false, duracao:1.5, categoria:'visão', fim:'segurando_visao',
+    descricao:'Ela estende as duas mãos à frente, na altura do peito, como quem pega a câmera de quem está do outro lado olhando o quarto, e passa a segurá-la diante de si.',
+    quandoUsar:'pegarVisao() e visaoParaCama(). No quadro 0,85 s o evento "pegarVisao" avisa que a visão passou para a mão dela.',
+    exemplo:'nucleo.visaoParaCama()',
+    quadros:[
+      {t:0, o:{}},
+      {t:0.45, o:Object.assign({spine:[8,0,0], chest:[5,0,0], head:[4,0,0], leftUpperArm:[-46,0,-58], leftLowerArm:[-62,0,0], rightUpperArm:[-44,0,60], rightLowerArm:[-62,0,0]}, dedos('left', 0.55), dedos('right', 0.55)), raiz:[0,-0.02,0]},
+      {t:0.85, o:bracosCameraPose(), evento:'pegarVisao'},
+      {t:1.5, o:bracosCameraPose()}
+    ]
+  },
+
+  segurando_visao: {
+    nome:'Segurando a visão', tipo:'corpo', loop:true, duracao:3, categoria:'visão',
+    descricao:'De pé, com as duas mãos estendidas à frente segurando a visão de quem olha o quarto, respirando de leve — o rosto bem perto de quem assiste.',
+    quandoUsar:'Estado automático depois de pegarVisao(); é a base enquanto ela carrega a visão pela casa.',
+    exemplo:'nucleo.pegarVisao()',
+    quadros:[
+      {t:0, o:bracosCameraPose()},
+      {t:1.5, o:Object.assign({}, bracosCameraPose(), {chest:[2.2,0,0], spine:[1.4,0,0.3], head:[-1.2,0.8,0.4]}), raiz:[0,0.004,0]},
+      {t:3, o:bracosCameraPose()}
+    ]
+  },
+
+  visao_cama: {
+    nome:'Na cama com a visão (pertinho)', tipo:'corpo', loop:true, duracao:5, categoria:'visão',
+    descricao:'Deitada de barriga para cima na cama, o braço direito erguido segurando a visão acima do rosto — quem olha vê o rosto dela bem de perto, os olhos, o cabelo contra o travesseiro. O outro braço descansa na cama.',
+    quandoUsar:'visaoParaCama(), depois que ela pega a visão e caminha até a cama.',
+    exemplo:'nucleo.visaoParaCama()',
+    quadros:[
+      {t:0, o:poseVisaoCama(), raiz:[0,-0.30,-1.10]},
+      {t:2.5, o:Object.assign({}, poseVisaoCama(), {chest:[2.4,0,0], head:[-5,1.5,0.8], rightUpperArm:[4,76,-10]}), raiz:[0,-0.296,-1.10]},
+      {t:5, o:poseVisaoCama(), raiz:[0,-0.30,-1.10]}
+    ]
+  },
+
+  deitar: {
+    nome:'Deitar na cama', tipo:'corpo', loop:false, duracao:1.7, categoria:'cama', fim:'dormindo',
+    descricao:'Sentada na beirada, ela gira o corpo, encosta a cabeça no travesseiro e se deita de barriga para cima, ajeitando os braços ao lado do corpo.',
+    quandoUsar:'dormirNaCama(), depois de sentar().',
+    exemplo:'nucleo.dormirNaCama()',
+    quadros:[
+      {t:0, o:poseSentada(), raiz:[0,-0.40,0]},
+      {t:0.7, o:Object.assign({}, poseSentada(), {hips:[-52,0,0], spine:[6,0,0], chest:[3,0,0], head:[-6,0,0], leftUpperLeg:[-62,0,-2], leftLowerLeg:[52,0,0], rightUpperLeg:[-62,0,2], rightLowerLeg:[52,0,0]}), raiz:[0,-0.36,-0.45]},
+      {t:1.25, o:Object.assign({}, poseDormindo(), {hips:[-86,0,0], head:[-6,0,0]}), raiz:[0,-0.31,-0.95]},
+      {t:1.7, o:poseDormindo(), raiz:[0,-0.30,-1.10]}
+    ]
+  },
+
+  dormindo: {
+    nome:'Dormindo', tipo:'corpo', loop:true, duracao:6, categoria:'cama',
+    descricao:'Deitada de barriga para cima na cama, olhos fechados, braços relaxados ao lado do corpo, respirando devagar — o peito sobe e desce em silêncio.',
+    quandoUsar:'dormirNaCama() depois de deitar(); acordar() para sair. Combine com nucleo.emocao("dormindo").',
+    exemplo:'nucleo.dormirNaCama()',
+    quadros:[
+      {t:0, o:poseDormindo(), raiz:[0,-0.30,-1.10]},
+      {t:3, o:Object.assign({}, poseDormindo(), {chest:[2.6,0,0], spine:[1.6,0,0], head:[-1.2,0,0]}), raiz:[0,-0.296,-1.10]},
+      {t:6, o:poseDormindo(), raiz:[0,-0.30,-1.10]}
+    ]
+  },
+
+  acordar: {
+    nome:'Acordar e sentar', tipo:'corpo', loop:false, duracao:1.5, categoria:'cama', fim:'sentada',
+    descricao:'Ela abre os olhos, apoia os cotovelos, levanta o tronco e senta na beirada da cama, de volta ao lugar de onde dormiu.',
+    quandoUsar:'acordar() ou automaticamente antes de qualquer irPara/levantar.',
+    exemplo:'nucleo.acordar()',
+    quadros:[
+      {t:0, o:poseDormindo(), raiz:[0,-0.30,-1.10]},
+      {t:0.6, o:Object.assign({}, poseSentada(), {hips:[-58,0,0], spine:[10,0,0], head:[-4,0,0]}), raiz:[0,-0.34,-0.55]},
+      {t:1.5, o:poseSentada(), raiz:[0,-0.40,0]}
+    ]
+  },
+
+  soltar_visao: {
+    nome:'Soltar a visão', tipo:'corpo', loop:false, duracao:1.4, categoria:'visão', fim:'idle',
+    descricao:'Ela estende as mãos à frente e devolve a visão para quem estava olhando o quarto.',
+    quandoUsar:'soltarVisao(). No quadro 0,65 s o evento "soltarVisao" devolve a câmera.',
+    exemplo:'nucleo.soltarVisao()',
+    quadros:[
+      {t:0, o:bracosCameraPose()},
+      {t:0.65, o:Object.assign({spine:[6,0,0], chest:[3,0,0], head:[3,0,0], leftUpperArm:[-52,0,-56], leftLowerArm:[-58,0,0], rightUpperArm:[-50,0,58], rightLowerArm:[-58,0,0]}, dedos('left', 0.8), dedos('right', 0.8)), evento:'soltarVisao'},
+      {t:1.4, o:{}}
+    ]
   }
 };
 
@@ -600,7 +714,7 @@ NucleoAnimacao.prototype.pararGesto = function(){
 NucleoAnimacao.prototype.parar = function(){
   this.movimento = null;
   this.pararGesto();
-  if (this.baseId !== 'sentada') this._definirBase(this.cameraNaMao ? 'segurar_camera' : 'idle');
+  if (this.baseId !== 'sentada' && this.baseId !== 'dormindo' && this.baseId !== 'deitar' && this.baseId !== 'visao_cama') this._definirBase(this.cameraNaMao ? 'segurar_camera' : (this.visaoNaMao ? 'segurando_visao' : 'idle'));
 };
 
 /* ---------------- locomoção ---------------- */
@@ -617,17 +731,24 @@ NucleoAnimacao.prototype.irPara = function(destino, opcoes){
         velocidade:opcoes.velocidade || (opcoes.correndo ? 2.1 : 1.05),
         correndo:!!opcoes.correndo, resolve:resolve, nome:(alvo.nome || destino)
       };
-      var base = opcoes.correndo ? 'correr' : (self.cameraNaMao ? 'andar_camera' : 'andar');
+      var base = opcoes.correndo ? 'correr' : (self.cameraNaMao ? 'andar_camera' : (self.visaoNaMao ? 'andar_camera' : 'andar'));
       self._definirBase(base);
     });
   }
-  if (this.baseId === 'sentada' || this.baseId === 'sentar'){
-    return new Promise(function(res){
-      if (self.baseId === 'sentar'){ setTimeout(function(){ res(self.tocar('levantar')); }, 900); }
-      else res(self.tocar('levantar'));
-    }).then(iniciar);
+  if (this.baseId === 'sentada' || this.baseId === 'sentar' || this.baseId === 'dormindo' || this.baseId === 'deitar' || this.baseId === 'visao_cama' || this.baseId === 'acordar'){
+    return this._levantarSePreciso().then(iniciar);
   }
   return iniciar();
+};
+
+NucleoAnimacao.prototype._levantarSePreciso = function(){
+  var self = this, b = this.baseId;
+  if (b === 'sentada') return this.tocar('levantar');
+  if (b === 'sentar') return new Promise(function(res){ setTimeout(function(){ res(self.tocar('levantar')); }, 1100); });
+  if (b === 'dormindo' || b === 'deitar' || b === 'visao_cama' || b === 'acordar'){
+    return this.tocar('acordar').then(function(){ return self.tocar('levantar'); });
+  }
+  return Promise.resolve();
 };
 
 NucleoAnimacao.prototype.andarAte = function(x, z, opcoes){ return this.irPara({x:x, z:z}, opcoes); };
@@ -679,6 +800,7 @@ NucleoAnimacao.prototype._soltarCamera = function(){
 NucleoAnimacao.prototype.pegarCamera = function(){
   var self = this;
   if (this.cameraNaMao) return Promise.resolve();
+  if (this.visaoNaMao) return this.soltarVisao().then(function(){ return self.pegarCamera(); });
   if (this.baseId === 'sentada' || this.baseId === 'sentar') return this.tocar('levantar').then(function(){ return self.pegarCamera(); });
   if (this.lugares.mesa && !this._perto('mesa', 0.25)){
     return this.irPara('mesa').then(function(){ return self.tocar('pegar_camera'); });
@@ -714,6 +836,48 @@ NucleoAnimacao.prototype.fotografarCanto = function(lugar){
   return this.pegarCamera()
     .then(function(){ return self.irPara(lugar); })
     .then(function(){ return self.gesto('tirar_foto'); });
+};
+
+/* ---------------- a visão (a câmera de quem olha o quarto) ---------------- */
+NucleoAnimacao.prototype.pegarVisao = function(){
+  var self = this;
+  if (this.visaoNaMao) return Promise.resolve();
+  var base;
+  if (this.baseId === 'sentada' || this.baseId === 'sentar' || this.baseId === 'dormindo' || this.baseId === 'deitar' || this.baseId === 'visao_cama' || this.baseId === 'acordar') base = this._levantarSePreciso();
+  else if (this.cameraNaMao) base = this.guardarCamera();
+  else base = Promise.resolve();
+  return base.then(function(){
+    if (self.lugares.ponto_visao && !self._perto('ponto_visao', 0.32)) return self.irPara('ponto_visao');
+  }).then(function(){ return self.tocar('pegar_visao'); });
+};
+
+NucleoAnimacao.prototype.visaoParaCama = function(){
+  var self = this;
+  return this.pegarVisao().then(function(){ return self.irPara('cama_sentar'); }).then(function(){ return self.tocar('visao_cama'); });
+};
+
+NucleoAnimacao.prototype.soltarVisao = function(){
+  var self = this;
+  if (!this.visaoNaMao && this.baseId !== 'pegar_visao' && this.baseId !== 'segurando_visao' && this.baseId !== 'visao_cama' && this.baseId !== 'andar_camera' && this.baseId !== 'visao_cama') return Promise.resolve();
+  return this._levantarSePreciso().then(function(){ return self.tocar('soltar_visao'); });
+};
+
+NucleoAnimacao.prototype.dormirNaCama = function(){
+  var self = this;
+  if (this.baseId === 'dormindo' || this.baseId === 'deitar') return Promise.resolve();
+  function ir(){
+    return (self.lugares.cama_sentar && !self._perto('cama_sentar', 0.25) ? self.irPara('cama_sentar') : Promise.resolve())
+      .then(function(){ return self.tocar('sentar'); })
+      .then(function(){ return self.tocar('deitar'); });
+  }
+  if (this.visaoNaMao) return this.soltarVisao().then(ir);
+  if (this.cameraNaMao) return this.guardarCamera().then(ir);
+  return this._levantarSePreciso().then(ir);
+};
+
+NucleoAnimacao.prototype.acordar = function(){
+  if (this.baseId === 'dormindo' || this.baseId === 'deitar' || this.baseId === 'visao_cama') return this.tocar('acordar');
+  return Promise.resolve();
 };
 
 /* ---------------- rosto, fala, emoção, olhar ---------------- */
@@ -753,7 +917,8 @@ var EMOCOES = {
   surpresa: { olhoY:1.12, olhoX:1.08, bocaX:0.72, bocaY:5.5, blush:0.22, sobY:0.012, sobZ:0.05, cabeca:[-4,0,0], tronco:-2 },
   brava:    { olhoY:0.80, olhoX:1.00, bocaX:0.95, bocaY:1.3, blush:0.20, sobY:-0.004, sobZ:0.26, cabeca:[3,0,0], tronco:1 },
   pensativa:{ olhoY:0.90, olhoX:1.00, bocaX:0.75, bocaY:1.1, blush:0.24, sobY:0.002, sobZ:0.04, cabeca:[2,-4,5], tronco:0 },
-  timida:   { olhoY:0.90, olhoX:1.00, bocaX:0.82, bocaY:1.3, blush:0.64, sobY:0.003, sobZ:0.08, cabeca:[4,-6,0], tronco:0 }
+  timida:   { olhoY:0.90, olhoX:1.00, bocaX:0.82, bocaY:1.3, blush:0.64, sobY:0.003, sobZ:0.08, cabeca:[4,-6,0], tronco:0 },
+  dormindo: { olhoY:0.06, olhoX:1.00, bocaX:0.90, bocaY:0.9, blush:0.30, sobY:0.0, sobZ:0.02, cabeca:[0,0,0], tronco:0 }
 };
 NucleoAnimacao.EMOCOES = EMOCOES;
 
@@ -771,6 +936,7 @@ NucleoAnimacao.prototype._aplicarRosto = function(dt){
   }
   var pisca = 1;
   if (this.piscarT >= 0){ var pk = this.piscarT / 0.16; pisca = 0.12 + 0.88 * Math.abs(pk * 2 - 1); }
+  if (this.emocaoAtual === 'dormindo') pisca = 0.06;
   /* boca: fala procedural ou externa */
   var abre = 0;
   if (this.bocaExterna != null) abre = this.bocaExterna;
@@ -805,6 +971,7 @@ NucleoAnimacao.prototype._aplicarRosto = function(dt){
 
 NucleoAnimacao.prototype._aplicarOlhar = function(pose){
   if (this.gestoAtual && this.gestoAtual.id === 'tirar_foto'){ this._olhoYaw = 0; this._olhoPitch = 0; return; }
+  if (this.emocaoAtual === 'dormindo' || this.baseId === 'dormindo' || this.baseId === 'deitar'){ this._olhoYaw = 0; this._olhoPitch = 0; return; }
   var alvo = this.olharAlvo;
   if (!alvo && this.olharCameraLigado && this.camera) alvo = this.camera.position;
   this._olharYaw = 0; this._olharPitch = 0;
@@ -854,6 +1021,8 @@ NucleoAnimacao.prototype._aplicarPose = function(pose, raiz, dt){
 NucleoAnimacao.prototype._dispararMarca = function(evento){
   if (evento === 'pegarCamera') this._anexarCamera();
   else if (evento === 'soltarCamera') this._soltarCamera();
+  else if (evento === 'pegarVisao') this.visaoNaMao = true;
+  else if (evento === 'soltarVisao') this.visaoNaMao = false;
   this.emitir(evento, {});
 };
 
@@ -870,7 +1039,7 @@ NucleoAnimacao.prototype.atualizar = function(dtReal){
       pos.x = m.x; pos.z = m.z;
       if (m.rot != null) this.vrm.scene.rotation.y = m.rot;
       var res = m.resolve; this.movimento = null;
-      this._definirBase(this.cameraNaMao ? 'segurar_camera' : 'idle');
+      this._definirBase(this.cameraNaMao ? 'segurar_camera' : (this.visaoNaMao ? 'segurando_visao' : 'idle'));
       this.emitir('chegou', { lugar:m.nome });
       if (res) res({ lugar:m.nome });
     } else {
@@ -976,7 +1145,8 @@ NucleoAnimacao.prototype.estado = function(){
     base:this.baseId, gesto:this.gestoAtual ? this.gestoAtual.id : null, emocao:this.emocaoAtual,
     posicao:this.posicao(), movendo:!!this.movimento, cameraNaMao:this.cameraNaMao,
     falando:this.falaRestante > 0, olhandoCamera:this.olharCameraLigado,
-    tempoBase:+this.baseT.toFixed(2), velocidade:this.velocidade
+    tempoBase:+this.baseT.toFixed(2), velocidade:this.velocidade,
+    visaoNaMao:!!this.visaoNaMao, dormindo:(this.baseId === 'dormindo' || this.baseId === 'deitar')
   };
 };
 
@@ -1001,11 +1171,11 @@ NucleoAnimacao.prototype.manifesto = function(){
   for (var l in this.lugares){ var L = this.lugares[l]; lugares.push({ id:l, nome:L.nome || l, x:L.x, z:L.z, rot:L.rot != null ? L.rot : null }); }
   return {
     nome:'Núcleo de Movimento e Animação — Noa',
-    versao:'1.0', autor:'Um jogo criado por Tapazaki · núcleo construído por Tod',
+    versao:'2.0', autor:'Um jogo criado por Tapazaki · núcleo construído por Tod',
     formato:'VRM 1.0 + biblioteca de clipes procedurais em camadas (sem arquivos de motion capture)',
-    personagem:{ nome:'Noa', arquivo:'Noa.vrm', altura_m:1.62, bones_humanoides:54,
-      descricao:'Garota anime 3D de cabelo preto curto (bob), olhos azuis, presilha branca, gargantilha, moletom preto oversized fora do ombro, meia 3/4 preta e sapato preto. Baseada nas imagens enviadas.',
-      materiais:'MeshToonMaterial com sombreamento em 4 tons (aparência cel-shaded)' },
+    personagem:{ nome:'Noa', arquivo:'Noa.vrm', altura_m:1.62, bones_humanoides:54, malhas_com_skinning:true, versao_vrm:2,
+      descricao:'Garota anime 3D em VRM 1.0 com skinning (malhas deformáveis com pesos por osso): cabelo preto bob com volume, franja e mechas laterais, olhos azuis grandes de anime com íris em camadas e brilhos, pálpebra de cílios, sobrancelhas, blush, presilha branca, gargantilha preta, corrente com pingente azul-petróleo, moletom preto oversized fora do ombro com alças, meias pretas 3/4, sapatos pretos. Baseada nas imagens enviadas.',
+      materiais:'MeshToonMaterial com sombreamento em 4 tons (cel-shaded) + contorno preto (inverted hull)' },
     convencoes:{ unidades:'metros; graus nas poses; +Y para cima; o personagem olha para +Z no repouso',
       eixos:'pivô normalizado VRM 1.0 (T-pose). x = inclinar (frente +), y = girar (esquerda +), z = lateral (direita +)',
       raiz:'hips recebe deslocamento (ex.: sentar = -0,40 m no Y)' },
@@ -1024,6 +1194,11 @@ NucleoAnimacao.prototype.manifesto = function(){
       {metodo:'pegarCamera()', retorno:'Promise', descricao:'Vai até a mesa (lugar "mesa"), se abaixa, pega a câmera e passa a segurá-la. Presa o objeto definido em definirCamera à mão direita.'},
       {metodo:'tirarFoto()', retorno:'Promise', descricao:'Levanta a câmera até o rosto e dispara o evento "foto" (flash). Se não estiver com a câmera, pega primeiro.'},
       {metodo:'fotografarCanto(lugar="canto_janela")', retorno:'Promise', descricao:'Rotina completa: pega a câmera, caminha até o canto, levanta a câmera e tira a foto.'},
+      {metodo:'pegarVisao()', retorno:'Promise', descricao:'Vai ao ponto da visão, estende as duas mãos e pega a visão de quem olha o quarto (evento "pegarVisao" em 0,85 s). No app, a câmera de quem assiste passa a acompanhar a mão dela.'},
+      {metodo:'visaoParaCama()', retorno:'Promise', descricao:'pegarVisao() → caminha segurando a visão até a cama → visao_cama: deita de barriga para cima com o braço erguido, o rosto bem pertinho de quem olha.'},
+      {metodo:'soltarVisao()', retorno:'Promise', descricao:'Levanta (se estiver sentada ou deitada) e devolve a visão — evento "soltarVisao" em 0,65 s; a câmera de quem olha volta sozinha para o enquadramento.'},
+      {metodo:'dormirNaCama()', retorno:'Promise', descricao:'Vai até a cama, senta, deita e dorme (clipe dormindo em loop, olhos fechados; combine com emocao("dormindo")).'},
+      {metodo:'acordar()', retorno:'Promise', descricao:'Acorda: senta na cama e para em sentada; levantar() para ficar de pé.'},
       {metodo:'guardarCamera()', retorno:'Promise', descricao:'Volta à mesa, abaixa e devolve a câmera ao lugar de origem.'},
       {metodo:'sentarNoLugar()', retorno:'Promise', descricao:'Vai até a beirada da cama (lugar "cama_sentar") e senta.'},
       {metodo:'levantar()', retorno:'Promise', descricao:'Levanta se estiver sentada.'},
@@ -1043,7 +1218,9 @@ NucleoAnimacao.prototype.manifesto = function(){
       {nome:'pegarCamera', quando:'quadro 0,95 s de pegar_camera', uso:'câmera passa para a mão direita'},
       {nome:'soltarCamera', quando:'quadro 0,95 s de guardar_camera', uso:'câmera volta para o lugar de origem'},
       {nome:'chegou', quando:'ao terminar irPara', dados:'{lugar}'},
-      {nome:'gestoFim', quando:'ao terminar um gesto', dados:'{gesto}'}
+      {nome:'gestoFim', quando:'ao terminar um gesto', dados:'{gesto}'},
+      {nome:'pegarVisao', quando:'quadro 0,85 s de pegar_visao', uso:'a visão de quem olha passa para as mãos dela (estado.visaoNaMao = true)'},
+      {nome:'soltarVisao', quando:'quadro 0,65 s de soltar_visao', uso:'a visão é devolvida (estado.visaoNaMao = false)'}
     ],
     roteiros:[
       {nome:'Cumprimentar', passos:['nucleo.olharCamera(true)', 'nucleo.emocao("feliz")', 'nucleo.gesto("acenar")']},
@@ -1051,13 +1228,17 @@ NucleoAnimacao.prototype.manifesto = function(){
       {nome:'Pensar antes de responder', passos:['nucleo.gesto("pensar")', 'nucleo.falar(2.5, "pensativa")']},
       {nome:'Sentar na cama', passos:['await nucleo.sentarNoLugar()', 'await nucleo.falar(3, "triste")', 'await nucleo.tocar("levantar")']},
       {nome:'Dançar', passos:['nucleo.gesto("dancar") // loop', '// depois: nucleo.pararGesto()']},
-      {nome:'Falar como numa chamada de vídeo', passos:['nucleo.olharCamera(true)', 'nucleo.emocao("feliz")', 'nucleo.falar(4)', 'nucleo.gesto("concordar")']}
+      {nome:'Falar como numa chamada de vídeo', passos:['nucleo.olharCamera(true)', 'nucleo.emocao("feliz")', 'nucleo.falar(4)', 'nucleo.gesto("concordar")']},
+      {nome:'Levar a visão para a cama (chamada de vídeo deitada)', passos:['await nucleo.visaoParaCama()', 'nucleo.emocao("feliz")', '// quem olha vê o rosto dela bem pertinho', 'await nucleo.soltarVisao()']},
+      {nome:'Dormir na cama', passos:['await nucleo.dormirNaCama()', 'nucleo.emocao("dormindo")', '// para acordar: await nucleo.acordar(); await nucleo.levantar()']}
     ],
     limites:[
       'As poses são procedurais (chaves numéricas de rotação), não captura de movimento — por isso são legíveis e editáveis por outra IA.',
       'Andar/correr não tem desvio de obstáculos: os lugares nomeados ficam em áreas livres do quarto e a linha reta entre eles não cruza móveis.',
       'O lip-sync procedural não conhece fonemas; para sincronia real use boca(0..1) com a amplitude do áudio.',
-      'O núcleo foi testado com a Noa (Noa.vrm); em outro VRM 1.0 os gestos funcionam pelos ossos humanoides e as emoções usam o expressionManager como reserva.'
+      'O núcleo foi testado com a Noa (Noa.vrm); em outro VRM 1.0 os gestos funcionam pelos ossos humanoides e as emoções usam o expressionManager como reserva.',
+      'A Noa v2 é estilizada e feita em código (sem escultura nem texturas de artista): tem skinning real (malhas que dobram com os ossos) e 54 ossos humanoides, mas o rosto é rígido — olhos, boca e sobrancelhas são peças separadas que escalam para piscar e falar.',
+      'A "visão" não é o mesmo objeto que a câmera de fotos: a câmera de fotos é um acessório 3D preso à mão direita; a visão é o ponto de vista de quem olha o quarto, que o app acopla à mão dela enquanto estado.visaoNaMao for true.'
     ]
   };
 };
@@ -1084,3 +1265,4 @@ NucleoAnimacao.manifestoEstatico = function(){
 };
 global.NucleoAnimacao = NucleoAnimacao;
 })(typeof window !== 'undefined' ? window : this);
+

@@ -1,6 +1,6 @@
 {
   "nome": "Núcleo de Movimento e Animação — Noa",
-  "versao": "1.0",
+  "versao": "2.0",
   "autor": "Um jogo criado por Tapazaki · núcleo construído por Tod",
   "formato": "VRM 1.0 + biblioteca de clipes procedurais em camadas (sem arquivos de motion capture)",
   "personagem": {
@@ -8,8 +8,10 @@
     "arquivo": "Noa.vrm",
     "altura_m": 1.62,
     "bones_humanoides": 54,
-    "descricao": "Garota anime 3D de cabelo preto curto (bob), olhos azuis, presilha branca, gargantilha, moletom preto oversized fora do ombro, meia 3/4 preta e sapato preto. Baseada nas imagens enviadas.",
-    "materiais": "MeshToonMaterial com sombreamento em 4 tons (aparência cel-shaded)"
+    "malhas_com_skinning": true,
+    "versao_vrm": 2,
+    "descricao": "Garota anime 3D em VRM 1.0 com skinning (malhas deformáveis com pesos por osso): cabelo preto bob com volume, franja e mechas laterais, olhos azuis grandes de anime com íris em camadas e brilhos, pálpebra de cílios, sobrancelhas, blush, presilha branca, gargantilha preta, corrente com pingente azul-petróleo, moletom preto oversized fora do ombro com alças, meias pretas 3/4, sapatos pretos. Baseada nas imagens enviadas.",
+    "materiais": "MeshToonMaterial com sombreamento em 4 tons (cel-shaded) + contorno preto (inverted hull)"
   },
   "convencoes": {
     "unidades": "metros; graus nas poses; +Y para cima; o personagem olha para +Z no repouso",
@@ -379,6 +381,125 @@
       "exigeCamera": true,
       "quadros": 7,
       "ossos_animados": 52
+    },
+    {
+      "id": "pegar_visao",
+      "nome": "Pegar a visão (de quem olha o quarto)",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1.5,
+      "loop": false,
+      "categoria": "visão",
+      "descricao": "Ela estende as duas mãos à frente, na altura do peito, como quem pega a câmera de quem está do outro lado olhando o quarto, e passa a segurá-la diante de si.",
+      "quandoUsar": "pegarVisao() e visaoParaCama(). No quadro 0,85 s o evento \"pegarVisao\" avisa que a visão passou para a mão dela.",
+      "exemplo": "nucleo.visaoParaCama()",
+      "evento": null,
+      "fim_automatico": "segurando_visao",
+      "exigeCamera": false,
+      "quadros": 4,
+      "ossos_animados": 52
+    },
+    {
+      "id": "segurando_visao",
+      "nome": "Segurando a visão",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 3,
+      "loop": true,
+      "categoria": "visão",
+      "descricao": "De pé, com as duas mãos estendidas à frente segurando a visão de quem olha o quarto, respirando de leve — o rosto bem perto de quem assiste.",
+      "quandoUsar": "Estado automático depois de pegarVisao(); é a base enquanto ela carrega a visão pela casa.",
+      "exemplo": "nucleo.pegarVisao()",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 3,
+      "ossos_animados": 52
+    },
+    {
+      "id": "visao_cama",
+      "nome": "Na cama com a visão (pertinho)",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 5,
+      "loop": true,
+      "categoria": "visão",
+      "descricao": "Deitada de barriga para cima na cama, o braço direito erguido segurando a visão acima do rosto — quem olha vê o rosto dela bem de perto, os olhos, o cabelo contra o travesseiro. O outro braço descansa na cama.",
+      "quandoUsar": "visaoParaCama(), depois que ela pega a visão e caminha até a cama.",
+      "exemplo": "nucleo.visaoParaCama()",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 3,
+      "ossos_animados": 52
+    },
+    {
+      "id": "deitar",
+      "nome": "Deitar na cama",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1.7,
+      "loop": false,
+      "categoria": "cama",
+      "descricao": "Sentada na beirada, ela gira o corpo, encosta a cabeça no travesseiro e se deita de barriga para cima, ajeitando os braços ao lado do corpo.",
+      "quandoUsar": "dormirNaCama(), depois de sentar().",
+      "exemplo": "nucleo.dormirNaCama()",
+      "evento": null,
+      "fim_automatico": "dormindo",
+      "exigeCamera": false,
+      "quadros": 4,
+      "ossos_animados": 52
+    },
+    {
+      "id": "dormindo",
+      "nome": "Dormindo",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 6,
+      "loop": true,
+      "categoria": "cama",
+      "descricao": "Deitada de barriga para cima na cama, olhos fechados, braços relaxados ao lado do corpo, respirando devagar — o peito sobe e desce em silêncio.",
+      "quandoUsar": "dormirNaCama() depois de deitar(); acordar() para sair. Combine com nucleo.emocao(\"dormindo\").",
+      "exemplo": "nucleo.dormirNaCama()",
+      "evento": null,
+      "fim_automatico": null,
+      "exigeCamera": false,
+      "quadros": 3,
+      "ossos_animados": 52
+    },
+    {
+      "id": "acordar",
+      "nome": "Acordar e sentar",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1.5,
+      "loop": false,
+      "categoria": "cama",
+      "descricao": "Ela abre os olhos, apoia os cotovelos, levanta o tronco e senta na beirada da cama, de volta ao lugar de onde dormiu.",
+      "quandoUsar": "acordar() ou automaticamente antes de qualquer irPara/levantar.",
+      "exemplo": "nucleo.acordar()",
+      "evento": null,
+      "fim_automatico": "sentada",
+      "exigeCamera": false,
+      "quadros": 3,
+      "ossos_animados": 52
+    },
+    {
+      "id": "soltar_visao",
+      "nome": "Soltar a visão",
+      "tipo": "corpo",
+      "camada": "corpo inteiro",
+      "duracao_s": 1.4,
+      "loop": false,
+      "categoria": "visão",
+      "descricao": "Ela estende as mãos à frente e devolve a visão para quem estava olhando o quarto.",
+      "quandoUsar": "soltarVisao(). No quadro 0,65 s o evento \"soltarVisao\" devolve a câmera.",
+      "exemplo": "nucleo.soltarVisao()",
+      "evento": null,
+      "fim_automatico": "idle",
+      "exigeCamera": false,
+      "quadros": 3,
+      "ossos_animados": 52
     }
   ],
   "gestos": [
@@ -404,7 +525,14 @@
     "guardar_camera",
     "sentar",
     "sentada",
-    "levantar"
+    "levantar",
+    "pegar_visao",
+    "segurando_visao",
+    "visao_cama",
+    "deitar",
+    "dormindo",
+    "acordar",
+    "soltar_visao"
   ],
   "emocoes": [
     "neutra",
@@ -413,7 +541,8 @@
     "surpresa",
     "brava",
     "pensativa",
-    "timida"
+    "timida",
+    "dormindo"
   ],
   "lugares": [
     {
@@ -464,6 +593,13 @@
       "x": 0.55,
       "z": 1.15,
       "rot": 0
+    },
+    {
+      "id": "ponto_visao",
+      "nome": "ponto da visão",
+      "x": 1.8,
+      "z": 1.6,
+      "rot": 0.56
     }
   ],
   "api": [
@@ -506,6 +642,31 @@
       "metodo": "fotografarCanto(lugar=\"canto_janela\")",
       "retorno": "Promise",
       "descricao": "Rotina completa: pega a câmera, caminha até o canto, levanta a câmera e tira a foto."
+    },
+    {
+      "metodo": "pegarVisao()",
+      "retorno": "Promise",
+      "descricao": "Vai ao ponto da visão, estende as duas mãos e pega a visão de quem olha o quarto (evento \"pegarVisao\" em 0,85 s). No app, a câmera de quem assiste passa a acompanhar a mão dela."
+    },
+    {
+      "metodo": "visaoParaCama()",
+      "retorno": "Promise",
+      "descricao": "pegarVisao() → caminha segurando a visão até a cama → visao_cama: deita de barriga para cima com o braço erguido, o rosto bem pertinho de quem olha."
+    },
+    {
+      "metodo": "soltarVisao()",
+      "retorno": "Promise",
+      "descricao": "Levanta (se estiver sentada ou deitada) e devolve a visão — evento \"soltarVisao\" em 0,65 s; a câmera de quem olha volta sozinha para o enquadramento."
+    },
+    {
+      "metodo": "dormirNaCama()",
+      "retorno": "Promise",
+      "descricao": "Vai até a cama, senta, deita e dorme (clipe dormindo em loop, olhos fechados; combine com emocao(\"dormindo\"))."
+    },
+    {
+      "metodo": "acordar()",
+      "retorno": "Promise",
+      "descricao": "Acorda: senta na cama e para em sentada; levantar() para ficar de pé."
     },
     {
       "metodo": "guardarCamera()",
@@ -598,6 +759,16 @@
       "nome": "gestoFim",
       "quando": "ao terminar um gesto",
       "dados": "{gesto}"
+    },
+    {
+      "nome": "pegarVisao",
+      "quando": "quadro 0,85 s de pegar_visao",
+      "uso": "a visão de quem olha passa para as mãos dela (estado.visaoNaMao = true)"
+    },
+    {
+      "nome": "soltarVisao",
+      "quando": "quadro 0,65 s de soltar_visao",
+      "uso": "a visão é devolvida (estado.visaoNaMao = false)"
     }
   ],
   "roteiros": [
@@ -647,12 +818,31 @@
         "nucleo.falar(4)",
         "nucleo.gesto(\"concordar\")"
       ]
+    },
+    {
+      "nome": "Levar a visão para a cama (chamada de vídeo deitada)",
+      "passos": [
+        "await nucleo.visaoParaCama()",
+        "nucleo.emocao(\"feliz\")",
+        "// quem olha vê o rosto dela bem pertinho",
+        "await nucleo.soltarVisao()"
+      ]
+    },
+    {
+      "nome": "Dormir na cama",
+      "passos": [
+        "await nucleo.dormirNaCama()",
+        "nucleo.emocao(\"dormindo\")",
+        "// para acordar: await nucleo.acordar(); await nucleo.levantar()"
+      ]
     }
   ],
   "limites": [
     "As poses são procedurais (chaves numéricas de rotação), não captura de movimento — por isso são legíveis e editáveis por outra IA.",
     "Andar/correr não tem desvio de obstáculos: os lugares nomeados ficam em áreas livres do quarto e a linha reta entre eles não cruza móveis.",
     "O lip-sync procedural não conhece fonemas; para sincronia real use boca(0..1) com a amplitude do áudio.",
-    "O núcleo foi testado com a Noa (Noa.vrm); em outro VRM 1.0 os gestos funcionam pelos ossos humanoides e as emoções usam o expressionManager como reserva."
+    "O núcleo foi testado com a Noa (Noa.vrm); em outro VRM 1.0 os gestos funcionam pelos ossos humanoides e as emoções usam o expressionManager como reserva.",
+    "A Noa v2 é estilizada e feita em código (sem escultura nem texturas de artista): tem skinning real (malhas que dobram com os ossos) e 54 ossos humanoides, mas o rosto é rígido — olhos, boca e sobrancelhas são peças separadas que escalam para piscar e falar.",
+    "A \"visão\" não é o mesmo objeto que a câmera de fotos: a câmera de fotos é um acessório 3D preso à mão direita; a visão é o ponto de vista de quem olha o quarto, que o app acopla à mão dela enquanto estado.visaoNaMao for true."
   ]
 }
